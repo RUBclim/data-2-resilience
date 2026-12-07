@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import { appUrl, expect, open, revealTooltip, test, waitForUrlToSettle } from './support/fixtures';
 
@@ -275,7 +276,7 @@ test.describe('time selection', () => {
 	test('wind directions are shown as arrows', async ({ page }) => {
 		await open(
 			page,
-			appUrl('/en', { unit: 'wind_direction', datavisType: 'range', range_start: -1 })
+			appUrl('/en', { unit: 'wind_direction', datavisType: 'range', range_start: -2 })
 		);
 		const chart = page.locator('#linechart-container');
 		await expect(chart.locator('svg path[transform-origin]').first()).toBeVisible();
@@ -389,12 +390,17 @@ test.describe('charts', () => {
 	test('the wind direction chart shows the directions in its tooltip', async ({ page }) => {
 		await open(
 			page,
-			appUrl('/en', { unit: 'wind_direction', datavisType: 'range', range_start: -1 })
+			appUrl('/en', { unit: 'wind_direction', datavisType: 'range', range_start: -2 })
 		);
 		const chart = page.locator('#linechart-container');
-		await chart.locator('svg path[transform-origin]').first().waitFor();
-		await chartSvg(chart).hover({ position: { x: 200, y: 100 } });
-		await chartSvg(chart).hover({ position: { x: 220, y: 110 } });
+		// hover at the date of an arrow: there are hours without any value (empty tooltip)
+		const arrow = chart.locator('svg path[transform-origin]:not([transform*="NaN"])').nth(10);
+		await arrow.waitFor();
+		const svgBox = (await chartSvg(chart).boundingBox())!;
+		const arrowBox = (await arrow.boundingBox())!;
+		const x = arrowBox.x + arrowBox.width / 2 - svgBox.x;
+		await chartSvg(chart).hover({ position: { x: x - 1, y: 100 } });
+		await chartSvg(chart).hover({ position: { x, y: 110 } });
 		const tooltip = page
 			.locator('span.chart-export-ignore')
 			.filter({ hasText: /October \d+, 2026/ });
@@ -452,12 +458,18 @@ test.describe('charts', () => {
 });
 
 test.describe('chart export', () => {
-	for (const [name, params, container] of [
-		['bar chart', {}, '#stations-datavis'],
-		['histogram', {}, '#stations-histogram'],
-		['line chart', { datavisType: 'range', range_start: -1 }, '#stations-datavis']
+	for (const [name, params, container, unit] of [
+		['bar chart', {}, '#stations-datavis', 'utci'],
+		['histogram', {}, '#stations-histogram', 'utci'],
+		['line chart', { datavisType: 'range', range_start: -1 }, '#stations-datavis', 'utci'],
+		[
+			'wind direction chart',
+			{ unit: 'wind_direction', datavisType: 'range', range_start: -2 },
+			'#stations-datavis',
+			'wind_direction'
+		]
 	] as const) {
-		test(`the ${name} can be exported as png`, async ({ page }) => {
+		test(`the ${name} can be exported as png`, async ({ page }, testInfo) => {
 			// html2canvas renders at 4x, which takes long on mobile viewports
 			test.slow();
 			await open(page, appUrl('/en', params));
@@ -468,8 +480,19 @@ test.describe('chart export', () => {
 			await page.getByRole('menuitem', { name: 'Export chart' }).click();
 			const download = await downloadPromise;
 			expect(download.suggestedFilename()).toMatch(
-				/^stations-[a-z]+-utci-2026-10-19-14-\d\d\.png$/
+				new RegExp(`^stations-[a-z]+-${unit}-2026-10-19-14-\\d\\d\\.png$`)
 			);
+			// html2canvas re-renders the chart on its own, so the export can break (e.g. a shifted
+			// legend) while the chart on the page looks fine. Compared in the docker image only.
+			// On emulated mobile chromium (device pixel ratio 2.625) html2canvas places the subtitle
+			// 1px higher or lower from run to run, although the layout of the cloned page is the same.
+			if (testInfo.project.name !== 'chromium-mobile') {
+				const png = readFileSync(await download.path());
+				expect(png).toMatchSnapshot(`export-${name.replaceAll(' ', '-')}.png`, {
+					maxDiffPixels: 0,
+					threshold: 0.1
+				});
+			}
 			await waitForUrlToSettle(page);
 		});
 	}
