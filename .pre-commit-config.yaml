@@ -21,7 +21,7 @@ repos:
   # The prettier and eslint hooks install their own node environment (no `pnpm install` needed,
   # also on pre-commit.ci). Keep the versions in sync with package.json.
   - repo: https://github.com/rbubley/mirrors-prettier
-    rev: v3.9.10
+    rev: v3.10.2
     hooks:
       - id: prettier
         additional_dependencies:
@@ -33,7 +33,7 @@ repos:
           - tailwindcss@4.3.3
           - '@tailwindcss/typography@0.5.20'
   - repo: https://github.com/pre-commit/mirrors-eslint
-    rev: v10.13.0
+    rev: v10.16.0
     hooks:
       - id: eslint
         files: \.(js|mjs|ts|svelte)$
