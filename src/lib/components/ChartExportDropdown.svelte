@@ -55,10 +55,6 @@
 				return el.classList.contains('chart-export-ignore');
 			},
 			onclone: (_doc, el) => {
-				const legendLabels = el.querySelectorAll('.chart-legend-label');
-				for (const label of legendLabels) {
-					label.classList.add('-translate-y-1/2');
-				}
 				el.classList.remove('border', 'border-b');
 				el.classList.add('border-transparent');
 			}

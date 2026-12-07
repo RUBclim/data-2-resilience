@@ -83,7 +83,9 @@
 		top: 0,
 		left: 40,
 		bottom: 48 + Math.ceil(stationNames.length / 3) * 14,
-		right: 0
+		// the arrows (16px) and the last x tick label are centered on their date and would reach
+		// past the svg, which the chart export cuts off
+		right: 24
 	});
 </script>
 
@@ -119,7 +121,7 @@
 						rule
 						classes={{ tickLabel: 'text-xs' }}
 						tickLabelProps={{ dy: 8 }}
-						ticks={4}
+						ticks={Math.max(2, Math.floor(context.width / 90))}
 					/>
 					<Highlight
 						lines={{
@@ -170,8 +172,7 @@
 						root: 'absolute inset-x-0 bottom-0',
 						items: 'items-center justify-center w-full flex flex-wrap gap-x-4',
 						swatch: 'w-3 h-0.5',
-						item: () => 'flex items-center gap-x-2',
-						label: 'chart-legend-label' // Needed to offset the labels in the export
+						item: () => 'flex items-center gap-x-2'
 					}}
 				/>
 				<Tooltip.Root

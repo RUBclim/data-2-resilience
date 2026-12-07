@@ -267,8 +267,7 @@
 						root: 'absolute inset-x-0 bottom-0',
 						items: 'items-center justify-center w-full flex flex-wrap gap-x-4',
 						swatch: 'w-3 h-0.5',
-						item: () => 'flex items-center gap-x-2',
-						label: 'chart-legend-label' // Needed to correct a shift in the chart export
+						item: () => 'flex items-center gap-x-2'
 					}}
 				/>
 				<Tooltip.Root
