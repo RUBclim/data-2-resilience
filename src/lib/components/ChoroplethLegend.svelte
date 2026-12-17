@@ -325,11 +325,11 @@
 						class={cn('flex h-fit items-center justify-start gap-2 p-0 transition-all')}
 					>
 						<HeartPulse class="size-5 shrink-0 text-pink-700" />
-						<span
-							>{open
+						<span>
+							{open
 								? $LL.map.choroplethLegend.hideHealthRisks()
-								: $LL.map.choroplethLegend.showHealthRisks()}</span
-						>
+								: $LL.map.choroplethLegend.showHealthRisks()}
+						</span>
 					</Button>
 				{/snippet}
 			</Popover.Trigger>
@@ -345,9 +345,9 @@
 					<HeartPulse class="size-5 text-pink-700" />
 					<span>{$LL.map.choroplethLegend.title()}</span>
 
-					<Button variant="ghost" size="icon" class="size-5 p-0" onclick={() => (open = false)}
-						><X class="size-5 text-muted-foreground" /></Button
-					>
+					<Button variant="ghost" size="icon" class="size-5 p-0" onclick={() => (open = false)}>
+						<X class="size-5 text-muted-foreground" />
+					</Button>
 				</strong>
 				<ul class="flex flex-col p-4 text-sm">
 					{#each healthRisks.toReversed() as { title, description, ranges }, i}

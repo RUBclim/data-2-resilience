@@ -234,7 +234,12 @@ document it loaded (`page.goto`/`page.reload` collect the previous one first).
 
 #### Upgrading dependencies
 
-1. Bump the dependencies.
+Every Monday, `.github/workflows/upgrade-requirements.yml` runs `pnpm update` (within the ranges of
+`package.json`) and opens the `update-requirements` pull request. Majors and the exact pins
+(`playwright` with its image, `vitest`) are upgraded by hand.
+
+1. Bump the dependencies, then run `node scripts/sync-pre-commit-deps.mjs` to pin the prettier and
+   eslint hooks in `.pre-commit-config.yaml` to the installed versions.
 2. Run `pnpm test:unit && pnpm test:e2e:docker && pnpm coverage`.
 3. Treat every failing assertion or differing pixel as a regression unless the change was intended.
    If it was, update the screenshot baselines (see above).
@@ -635,7 +640,7 @@ The application relies on several environment variables that need proper configu
 Dependencies should be updated regularly to ensure security and access to new features:
 
 1. **Regular Audit**: Run `pnpm audit` monthly to check for security vulnerabilities
-2. **Node Version Management**: Update the Node.js version in `.nvmrc` when necessary (currently 24.22.1; keep `engines` in `package.json`, both Dockerfiles and the CI workflows in sync)
+2. **Node Version Management**: Update the Node.js version in `.nvmrc` when necessary (currently 24.24.0; keep `engines` in `package.json`, both Dockerfiles and the CI workflows in sync)
 3. **Update Process**:
 
    ```bash

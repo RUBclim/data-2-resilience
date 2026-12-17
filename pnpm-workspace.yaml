@@ -1,21 +1,16 @@
-# Security overrides for transitive dependencies whose parents pin a vulnerable range.
-# Remove an entry once its parent ships a fixed range (check with `pnpm why <pkg>`).
+# Overrides for transitive dependencies: security fixes whose parents pin a vulnerable range,
+# and peer ranges that are wider in practice. Remove an entry once its parent ships a fixed
+# range (check with `pnpm why <pkg>`).
 overrides:
   # GHSA-rj75-hqrm-r3gf, @tailwindcss/typography pins 6.x;
   # 7.0's only breaking change is safe insertion during iteration
   'postcss-selector-parser@<7.1.6': ^7.1.7
+  # 22 node-tar advisories (fixed in 8.x), via adapter-vercel > @vercel/nft > @mapbox/node-pre-gyp,
+  # which asks for ^7 and is unmaintained; nft only uses its binary locators, never tar
+  '@mapbox/node-pre-gyp>tar': ^8.1.9
+  # runed (via bits-ui) only needs kit for its `runed/kit` helpers, which bits-ui doesn't use
+  'runed>@sveltejs/kit:peer': '3'
 
 # pnpm only installs versions published at least a day ago (minimumReleaseAge); exceptions
 # are for security fixes only, exact versions, and can go once they are older than a day
 minimumReleaseAgeExclude: []
-
-peerDependencyRules:
-  allowedVersions:
-    # runed (via bits-ui) only needs kit for its `runed/kit` helpers, which bits-ui doesn't use
-    'runed>@sveltejs/kit': '3'
-
-# install scripts stay disabled: esbuild and @sentry/cli ship their binaries as optional
-# platform packages, so their postinstall fallbacks are not needed
-allowBuilds:
-  '@sentry/cli': false
-  esbuild: false

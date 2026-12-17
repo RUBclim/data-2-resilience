@@ -25,12 +25,12 @@ repos:
     hooks:
       - id: prettier
         additional_dependencies:
-          - prettier@3.9.10
-          - prettier-plugin-svelte@4.1.1
+          - prettier@3.10.3
+          - prettier-plugin-svelte@4.2.0
           - prettier-plugin-tailwindcss@0.8.1
           # loaded by prettier-plugin-svelte and through src/app.css (`tailwindStylesheet`)
-          - svelte@5.57.2
-          - tailwindcss@4.3.3
+          - svelte@5.61.1
+          - tailwindcss@4.3.5
           - '@tailwindcss/typography@0.5.20'
   - repo: https://github.com/pre-commit/mirrors-eslint
     rev: v10.13.0
@@ -42,11 +42,11 @@ repos:
         types: [file]
         args: [--fix]
         additional_dependencies:
-          - eslint@10.13.0
+          - eslint@10.17.0
           - '@eslint/js@10.0.1'
-          - typescript-eslint@8.72.0
+          - typescript-eslint@8.76.0
           - typescript@6.0.3
-          - eslint-plugin-svelte@3.23.1
-          - eslint-config-prettier@10.1.8
-          - globals@17.13.0
-          - svelte@5.57.2
+          - eslint-plugin-svelte@3.24.1
+          - eslint-config-prettier@10.2.0
+          - globals@17.15.0
+          - svelte@5.61.1

@@ -2,7 +2,7 @@ FROM node:24-slim AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 # node 25+ no longer ships corepack: install the version of `packageManager` in package.json
-RUN npm install -g pnpm@12.15.0
+RUN npm install -g pnpm@12.29.0
 COPY . /app
 WORKDIR /app
 
