@@ -1,6 +1,6 @@
 import { expect, test, type Response } from '@playwright/test';
 import { EXTERNAL_URL_RE } from '../support/constants.mjs';
-import { waitForMapIdle } from '../e2e/support/fixtures';
+import { open, trackUrlWriterTimers, waitForUrlToSettle } from '../e2e/support/fixtures';
 
 /**
  * The only test that talks to the real services. It does not compare data (which changes every
@@ -15,14 +15,15 @@ test('the dashboard works against the live api, tile server, geocoder and basema
 	page.on('pageerror', (e) => errors.push(e.message));
 	page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 	await page.addInitScript(() => localStorage.setItem('welcome-opened', 'false'));
+	await page.addInitScript(trackUrlWriterTimers);
 	const responseOk = (pattern: RegExp) =>
 		expect
 			.poll(() => upstream.filter((r) => pattern.test(r.url())).map((r) => r.status()))
 			.toContain(200);
 
 	await test.step('measurements: stations from SSR and the current snapshot', async () => {
-		await page.goto('/en?sidebar=simple');
-		await waitForMapIdle(page);
+		// waits for the map's debounced viewport write, which would revert the clicks below
+		await open(page, '/en?sidebar=simple');
 		const stationCount = await page.evaluate(
 			() => window.__D2R_MAP__!.querySourceFeatures('stations-outer-rings').length
 		);
@@ -38,6 +39,8 @@ test('the dashboard works against the live api, tile server, geocoder and basema
 
 	await test.step('measurements: time series of the selected stations', async () => {
 		await page.getByRole('button', { name: 'Time range' }).click();
+		await expect(page).toHaveURL(/datavisType=range/);
+		await waitForUrlToSettle(page);
 		await responseOk(/\/v1\/data\/DOBHBF\?/);
 		await expect(page.locator('#linechart-container path.stroke-2').first()).toBeVisible();
 	});

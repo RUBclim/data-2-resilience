@@ -233,7 +233,7 @@ declare global {
  * finished, for sveltekit-search-params' async `navigate` until its `goto` has resolved. Shorter
  * (frames, batching) and longer timers (query retries, "copied" resets) are not tracked.
  */
-function trackUrlWriterTimers() {
+export function trackUrlWriterTimers() {
 	const pending = (window.__D2R_URL_TIMERS__ = new Set<number>());
 	const { setTimeout: set, clearTimeout: clear } = window;
 	window.setTimeout = ((handler: TimerHandler, timeout = 0, ...args: unknown[]) => {
