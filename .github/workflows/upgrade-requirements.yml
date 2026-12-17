@@ -1,0 +1,40 @@
+name: Upgrade requirements
+on:
+  schedule:
+    # Mondays, 08:00 UTC
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  dependency-update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Upgrade dependencies
+        run: scripts/docker.sh pnpm update
+
+      - name: Check pnpm-workspace.yaml is unchanged
+        run: git diff --exit-code pnpm-workspace.yaml
+
+      - name: Sync the pre-commit hook dependencies
+        run: scripts/docker.sh node scripts/sync-pre-commit-deps.mjs
+
+      - name: Create PR
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: update dependencies
+          committer: Jonas Kittner [automated] <jonas.kittner@rub.de>
+          author: Jonas Kittner [automated] <jonas.kittner@rub.de>
+          title: update dependencies
+          body: |
+            - `pnpm update` (within the ranges of package.json)
+            - pre-commit hook dependencies synced to the installed versions
+          branch: update-requirements
+          delete-branch: true

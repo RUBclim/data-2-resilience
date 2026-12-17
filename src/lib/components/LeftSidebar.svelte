@@ -110,8 +110,10 @@
 											'hover:bg-background',
 											'border-b-2 focus-visible:border-b'
 										)
-								)}>{tab.name}</a
+								)}
 							>
+								{tab.name}
+							</a>
 						</li>
 					{/each}
 				</ul>
