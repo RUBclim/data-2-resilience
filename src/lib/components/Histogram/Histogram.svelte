@@ -95,6 +95,10 @@
 	type BarchartProps = Parameters<typeof BarChart>[1];
 	const commonChartProps = $derived({
 		bandPadding: 0.15,
+		// layerchart's default padding with more room on top: the circle markers of the highlight
+		// lines (r=5 plus stroke) end on the plot's top edge, and html2canvas clips the export at the
+		// bounds of the svg, ignoring its visible overflow
+		padding: { top: 8, right: 4, bottom: 20, left: 20 },
 		onTooltipClick(_e: MouseEvent, { data }: { data: unknown }) {
 			if ($isCategoryUnit) {
 				const item = data as OrdinalType;
