@@ -29,7 +29,7 @@ repos:
           - prettier-plugin-svelte@4.2.0
           - prettier-plugin-tailwindcss@0.8.1
           # loaded by prettier-plugin-svelte and through src/app.css (`tailwindStylesheet`)
-          - svelte@5.62.0
+          - svelte@5.63.0
           - tailwindcss@4.3.5
           - '@tailwindcss/typography@0.5.20'
   - repo: https://github.com/pre-commit/mirrors-eslint
@@ -49,4 +49,4 @@ repos:
           - eslint-plugin-svelte@3.24.1
           - eslint-config-prettier@10.2.0
           - globals@17.15.0
-          - svelte@5.62.0
+          - svelte@5.63.0
